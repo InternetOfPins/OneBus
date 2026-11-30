@@ -47,6 +47,7 @@ namespace oneBus {
       [[nodiscard]] static uint8_t transfer(uint8_t b)                  { return Base::spi_transfer(b); }
       static void    send(const uint8_t* buf, uint16_t n)  { while (n--) Base::spi_transfer(*buf++); }
       static void    fill(uint8_t b, uint16_t n)            { while (n--) Base::spi_transfer(b); }
+      static void    transfer(const uint8_t* buf, uint16_t n) { send(buf, n); }   // as the standalone masters spell it
 
       // a device's own clock and mode (0-3), set before it is selected. A core that cannot change its mode at runtime
       // (no spi_setup: the AVR core takes the mode as a template parameter) gets only the clock.
