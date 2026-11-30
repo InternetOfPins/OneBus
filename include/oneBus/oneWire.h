@@ -162,15 +162,14 @@ namespace oneBus {
       static volatile uint8_t& port() { return *reinterpret_cast<volatile uint8_t*>(Port::portAddr); }
       static volatile uint8_t& pin()  { return *reinterpret_cast<volatile uint8_t*>(Port::pinAddr); }
 
-      // Drive LOW: set DDR=1 (PORT is pre-cleared in begin() to 0)
-      static void _low()    { ddr() |= kMask; }
+      // Drive LOW: PORT=0 first (_hi_z leaves it set), then DDR=1
+      static void _low()    { port() &= ~kMask; ddr() |= kMask; }
       // Release: set DDR=0 (input), PORT=1 (internal pull-up on — supplements external 4.7kΩ)
       static void _hi_z()   { ddr() &= ~kMask; port() |= kMask; }
       // Read current line state
       static bool _sense()  { return (pin() & kMask) != 0; }
 
       static void begin() {
-        port() &= ~kMask;   // PORT=0: when DDR switches to output, line immediately pulls LOW
         ddr()  &= ~kMask;   // start as input (external pull-up holds line HIGH)
         port() |=  kMask;   // enable internal pull-up (supplements external)
         O::begin();
