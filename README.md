@@ -10,6 +10,7 @@ Part of the [InternetOfPins](https://github.com/InternetOfPins) project family.
 
 ```cpp
 #include <oneBus/spi.h>
+#include <chips/avr/avrSpi.h>
 using namespace oneBus;
 
 // a chip's core (from OneChip) under the protocol layer, a chip select above it
@@ -42,6 +43,7 @@ template parameter) gets only the clock. SPI has no acknowledge: an empty slot r
 
 ```cpp
 #include <oneBus/twiMaster.h>
+#include <chips/avr/avrTwi.h>
 
 // AVR hardware TWI — 100 kHz at 16 MHz
 using MyI2c = hw::avr::AvrTwiMaster<100000UL, F_CPU>;
@@ -116,12 +118,12 @@ using Port = oneBus::I2cGpio<MyI2c, 0x27, 0x08>;
 using RS   = typename Port::Pin<0>;
 using EN   = typename Port::Pin<2>;
 
-Port::begin();
+RS::begin();   // starts the bus (any pin's begin() does)
 RS::on();
 EN::off();
 ```
 
-`I2cGpio<>` manages a shadow register for read-modify-write; pin changes are batched into a single I2C write per `flush()` (or immediately if you prefer).
+`I2cGpio<>` keeps a shadow register for read-modify-write; each pin change writes it to the device at once, and `Port::flush()` writes it again.
 
 ## License
 
