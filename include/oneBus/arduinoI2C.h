@@ -34,6 +34,15 @@ namespace oneBus {
   struct ArduinoWire {
     inline static TwiCause _cause = TwiCause::None;
 
+    // the core's TX buffer: bytes past it are dropped by Wire.write()
+#if defined(I2C_BUFFER_LENGTH)
+    static constexpr uint16_t maxWrite = I2C_BUFFER_LENGTH;
+#elif defined(BUFFER_LENGTH)
+    static constexpr uint16_t maxWrite = BUFFER_LENGTH;
+#else
+    static constexpr uint16_t maxWrite = 32;
+#endif
+
     static void    begin()                                { _begin(wire); }
     // Wire buffers the transaction: the address is only put on the wire, and acknowledged, in end_write()
     static bool    begin_write(uint8_t addr)              { wire.beginTransmission(addr); return true; }

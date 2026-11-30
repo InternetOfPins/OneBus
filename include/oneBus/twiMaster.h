@@ -58,6 +58,10 @@ namespace oneBus {
     decltype(T::read_byte())
   >> : std::true_type {};
 
+  /// most bytes one write transaction carries after SLA+W; a buffering master declares `maxWrite`
+  template<typename T, typename = void> struct max_write { static constexpr uint16_t value = 0xFFFF; };
+  template<typename T> struct max_write<T, std::void_t<decltype(T::maxWrite)>> { static constexpr uint16_t value = T::maxWrite; };
+
   // ── TwiMasterTerm — silent terminal ─────────────────────────────────────────
   // Parallel to onePin::InPin / oneBus::BusAPI.
   // Satisfies is_twi_master<> so hardware components can chain via Part<O>.
